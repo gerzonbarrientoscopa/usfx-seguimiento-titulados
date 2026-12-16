@@ -35,3 +35,8 @@ tests/_support/_generated
 # Archivos locales de configuración de Replit
 /.replit
 /replit.md
+
+# Variables de entorno locales
+.env
+.env.*
+!.env.example

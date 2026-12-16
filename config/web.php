@@ -11,6 +11,12 @@ $academicaDatabase = getenv('SQLSERVER_ACADEMICA_DATABASE') ?: 'Academica';
 $sqlServerEncrypt = getenv('SQLSERVER_ENCRYPT');
 $sqlServerTrustCertificate = getenv('SQLSERVER_TRUST_SERVER_CERTIFICATE');
 $sessionSecret = getenv('SESSION_SECRET');
+$cookieSecure = getenv('COOKIE_SECURE');
+if ($cookieSecure === false || $cookieSecure === '') {
+    $cookieSecure = YII_ENV === 'prod';
+} else {
+    $cookieSecure = filter_var($cookieSecure, FILTER_VALIDATE_BOOLEAN);
+}
 
 if ($sessionSecret === false || $sessionSecret === '') {
     if (defined('YII_ENV') && YII_ENV === 'prod') {
@@ -114,6 +120,11 @@ $config = [
         'request' => [
             // La clave de cookies se lee de SESSION_SECRET.
             'cookieValidationKey' => $sessionSecret,
+            'csrfCookie' => [
+                'httpOnly' => true,
+                'secure' => $cookieSecure,
+                'sameSite' => 'Lax',
+            ],
         ],
         'cache' => [
             'class' => 'yii\caching\FileCache',
@@ -123,6 +134,14 @@ $config = [
             'enableAutoLogin' => false,
             'authTimeout' => 1800,
             'enableSession' => true,
+        ],
+        'session' => [
+            'class' => 'yii\web\Session',
+            'cookieParams' => [
+                'httponly' => true,
+                'secure' => $cookieSecure,
+                'samesite' => 'Lax',
+            ],
         ],
         'errorHandler' => [
             'errorAction' => 'site/error',
