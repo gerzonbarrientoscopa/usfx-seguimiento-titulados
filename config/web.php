@@ -5,6 +5,38 @@ $db = require __DIR__ . '/db.php';
 require_once(__DIR__.'/functions.php');
 $params = require(__DIR__ . '/params.php');
 
+$academicaHost = getenv('SQLSERVER_ACADEMICA_HOST') ?: '';
+$academicaPort = getenv('SQLSERVER_ACADEMICA_PORT') ?: '1433';
+$academicaDatabase = getenv('SQLSERVER_ACADEMICA_DATABASE') ?: 'Academica';
+$sqlServerEncrypt = getenv('SQLSERVER_ENCRYPT');
+$sqlServerTrustCertificate = getenv('SQLSERVER_TRUST_SERVER_CERTIFICATE');
+$sessionSecret = getenv('SESSION_SECRET');
+
+if ($sessionSecret === false || $sessionSecret === '') {
+    if (defined('YII_ENV') && YII_ENV === 'prod') {
+        throw new RuntimeException('Configura SESSION_SECRET para ejecutar Yii2 en producción.');
+    }
+
+    $sessionSecret = 'clave-local-de-desarrollo-no-usar-en-produccion';
+}
+
+$smtpHost = getenv('SMTP_HOST') ?: '';
+$mailer = [
+    'class' => 'yii\swiftmailer\Mailer',
+    'useFileTransport' => $smtpHost === '',
+];
+
+if ($smtpHost !== '') {
+    $mailer['transport'] = [
+        'class' => 'Swift_SmtpTransport',
+        'host' => $smtpHost,
+        'username' => getenv('SMTP_USERNAME') ?: '',
+        'password' => getenv('SMTP_PASSWORD') ?: '',
+        'port' => getenv('SMTP_PORT') ?: '587',
+        'encryption' => getenv('SMTP_ENCRYPTION') ?: 'tls',
+    ];
+}
+
 $config = [
     'id' => 'basic',
     'name' => 'Seguimiento a Titulados',
@@ -37,9 +69,16 @@ $config = [
         'dbAcademica' => [
             'class' => 'yii\db\Connection',
             'driverName' => 'sqlsrv',
-            'dsn' => 'sqlsrv:Server=tcp:172.16.1.250,1433;Database=Academica;Encrypt=0;TrustServerCertificate=1',
-            'username' => 'sa',
-            'password' => 'sapo',
+            'dsn' => sprintf(
+                'sqlsrv:Server=tcp:%s,%s;Database=%s;Encrypt=%s;TrustServerCertificate=%s',
+                $academicaHost,
+                $academicaPort,
+                $academicaDatabase,
+                $sqlServerEncrypt !== false && $sqlServerEncrypt !== '' ? $sqlServerEncrypt : 'yes',
+                $sqlServerTrustCertificate !== false && $sqlServerTrustCertificate !== '' ? $sqlServerTrustCertificate : 'no'
+            ),
+            'username' => getenv('SQLSERVER_ACADEMICA_USER') ?: '',
+            'password' => getenv('SQLSERVER_ACADEMICA_PASSWORD') ?: '',
             'charset' => 'utf8',
             'on afterOpen' => function($event){$event->sender->createCommand("SET DATEFORMAT DMY; SET LANGUAGE spanish")->execute();},
         ],
@@ -73,8 +112,8 @@ $config = [
             'class' => 'akavov\yii2-countries\components\CountriesBehavior',
         ],
         'request' => [
-            // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
-            'cookieValidationKey' => 'ZY98hV5YgV7gGdeUTumFpYH1wh4YOVgg',
+            // La clave de cookies se lee de SESSION_SECRET.
+            'cookieValidationKey' => $sessionSecret,
         ],
         'cache' => [
             'class' => 'yii\caching\FileCache',
@@ -88,18 +127,7 @@ $config = [
         'errorHandler' => [
             'errorAction' => 'site/error',
         ],
-        'mailer' => [
-            'class' => 'yii\swiftmailer\Mailer',
-            'useFileTransport' => false,
-            'transport' => [
-                'class' => 'Swift_SmtpTransport',
-                'host' => 'smtp.gmail.com',
-                'username' => 'dtic.mail1@usfx.bo',
-                'password' => '9511*dtic1',
-                'port' => '587',
-                'encryption' => 'tls',
-            ],
-        ],
+        'mailer' => $mailer,
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
             'targets' => [

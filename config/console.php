@@ -2,6 +2,11 @@
 
 $params = require __DIR__ . '/params.php';
 $db = require __DIR__ . '/db.php';
+$academicaHost = getenv('SQLSERVER_ACADEMICA_HOST') ?: '';
+$academicaPort = getenv('SQLSERVER_ACADEMICA_PORT') ?: '1433';
+$academicaDatabase = getenv('SQLSERVER_ACADEMICA_DATABASE') ?: 'Academica';
+$sqlServerEncrypt = getenv('SQLSERVER_ENCRYPT');
+$sqlServerTrustCertificate = getenv('SQLSERVER_TRUST_SERVER_CERTIFICATE');
 
 $config = [
     'id' => 'basic-console',
@@ -17,9 +22,16 @@ $config = [
         'dbAcademica' => [
             'class' => 'yii\db\Connection',
             'driverName' => 'sqlsrv',
-            'dsn' => 'sqlsrv:Server=tcp:172.16.1.250,1433;Database=Academica;Encrypt=0;TrustServerCertificate=1',
-            'username' => 'sa',
-            'password' => 'sapo',
+            'dsn' => sprintf(
+                'sqlsrv:Server=tcp:%s,%s;Database=%s;Encrypt=%s;TrustServerCertificate=%s',
+                $academicaHost,
+                $academicaPort,
+                $academicaDatabase,
+                $sqlServerEncrypt !== false && $sqlServerEncrypt !== '' ? $sqlServerEncrypt : 'yes',
+                $sqlServerTrustCertificate !== false && $sqlServerTrustCertificate !== '' ? $sqlServerTrustCertificate : 'no'
+            ),
+            'username' => getenv('SQLSERVER_ACADEMICA_USER') ?: '',
+            'password' => getenv('SQLSERVER_ACADEMICA_PASSWORD') ?: '',
             'charset' => 'utf8',
             'on afterOpen' => function($event){$event->sender->createCommand("SET DATEFORMAT DMY; SET LANGUAGE spanish")->execute();},
         ],
