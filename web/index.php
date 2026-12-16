@@ -2,10 +2,13 @@
 
 /* comment out the following two lines when deployed to production */
 
-defined('YII_DEBUG') or define('YII_DEBUG', true);
+defined('YII_DEBUG') or define(
+    'YII_DEBUG',
+    getenv('YII_DEBUG') !== false ? filter_var(getenv('YII_DEBUG'), FILTER_VALIDATE_BOOLEAN) : true
+);
 // specify how many levels of call stack should be shown in each log message
-defined('YII_TRACE_LEVEL') or define('YII_TRACE_LEVEL',3);
-defined('YII_ENV') or define('YII_ENV', 'dev');//prod
+defined('YII_TRACE_LEVEL') or define('YII_TRACE_LEVEL', (int) (getenv('YII_TRACE_LEVEL') ?: 3));
+defined('YII_ENV') or define('YII_ENV', getenv('YII_ENV') ?: 'dev');
 
 /*defined('YII_DEBUG') or define('YII_DEBUG', false);
 defined('YII_ENV') or define('YII_ENV', 'prod');*/
