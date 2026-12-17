@@ -1,10 +1,12 @@
-FROM php:8.2-apache-bookworm
+FROM php:8.4-apache-bookworm
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 ARG ACCEPT_ODBC_EULA=N
 
-ENV APACHE_DOCUMENT_ROOT=/var/www/html/web
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/web \
+    APP_ENV=prod \
+    COOKIE_SECURE=true
 
 WORKDIR /var/www/html
 
@@ -36,26 +38,30 @@ RUN set -eux; \
         exit 1; \
     fi; \
     ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18; \
-    pecl install pdo_sqlsrv-5.12.0; \
+    curl -fsSL https://github.com/php/pie/releases/latest/download/pie.phar -o /usr/local/bin/pie; \
+    chmod 0755 /usr/local/bin/pie; \
+    pie install --with-php-config=/usr/local/bin/php-config microsoft/pdo_sqlsrv:5.14.0; \
     docker-php-ext-enable pdo_sqlsrv; \
+    apt-get purge -y --auto-remove $PHPIZE_DEPS git libtool; \
     rm -rf /var/lib/apt/lists/*
 
 COPY composer.json composer.lock ./
-RUN composer install \
-    --no-dev \
-    --no-interaction \
-    --no-progress \
-    --prefer-dist \
-    --no-scripts
+RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --classmap-authoritative --no-scripts
 
-COPY . /var/www/html/
+COPY --chown=www-data:www-data . /var/www/html/
 
 RUN set -eux; \
     a2enmod rewrite headers; \
     sed -ri "s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g" /etc/apache2/sites-available/*.conf; \
+    sed -ri 's/(CustomLog .*access\.log) combined/\1 yii2_no_query/' /etc/apache2/sites-available/*.conf; \
     printf '<Directory %s>\n    AllowOverride All\n    Require all granted\n</Directory>\n' "$APACHE_DOCUMENT_ROOT" \
         > /etc/apache2/conf-available/yii2-web.conf; \
-    printf '%s\n' 'ServerTokens Prod' 'ServerSignature Off' \
+    printf '%s\n' \
+        'LogFormat "%h %l %u %t \"%m %U %H\" %>s %b" yii2_no_query' \
+        > /etc/apache2/conf-available/yii2-logs.conf; \
+    printf '%s\n' \
+        'ServerTokens Prod' \
+        'ServerSignature Off' \
         > /etc/apache2/conf-available/yii2-security.conf; \
     printf '%s\n' \
         'expose_php=Off' \
@@ -66,7 +72,7 @@ RUN set -eux; \
         'session.cookie_httponly=1' \
         'session.cookie_samesite=Lax' \
         > /usr/local/etc/php/conf.d/yii2-security.ini; \
-    a2enconf yii2-web yii2-security; \
+    a2enconf yii2-web yii2-logs yii2-security; \
     mkdir -p /var/www/html/runtime /var/www/html/web/assets; \
     chown -R www-data:www-data /var/www/html/runtime /var/www/html/web/assets; \
     chmod 0775 /var/www/html/runtime /var/www/html/web/assets
