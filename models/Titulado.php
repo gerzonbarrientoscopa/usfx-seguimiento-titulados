@@ -60,9 +60,9 @@ class Titulado extends \yii\db\ActiveRecord
 			[['Celular'],'string'],
             [['FechaActualizacion'], 'safe'],
             [['CI'], 'string', 'max' => 30],
+            [['CI'], 'match', 'pattern' => '/\A[A-Za-z0-9-]{1,30}\z/', 'message' => 'La cédula solo puede contener letras, números y guiones.'],
             [['Nombres', 'PaisActual', 'CiudadActual'], 'string', 'max' => 30],
             [['ApPaterno', 'ApMaterno', 'DepartamentoActual'], 'string', 'max' => 20],
-            [['Foto'], 'safe'],
             [['imageFile'], 'file', 'skipOnEmpty' => true, 'extensions' => 'png, jpg, jpeg', 'maxSize' => 1024 * 1024 * 2],
             [['CI'], 'unique'],
         ];

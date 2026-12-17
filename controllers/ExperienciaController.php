@@ -222,16 +222,18 @@ class ExperienciaController extends Controller
     {
         $comentarios = new Conocimientos();
         $areaId = Yii::$app->request->post('areaId');
-        $descripcion = Yii::$app->request->post('Conocimientos')['Descripcion'];
+        $comentarioData = Yii::$app->request->post('Conocimientos', []);
+        $descripcion = $comentarioData['Descripcion'] ?? null;
         $comentarios->idAreaDesempenio = $areaId;
         $comentarios->Descripcion = $descripcion;
-            if($comentarios->save(false)){
-            Yii::$app->response->format = Response::FORMAT_JSON;
+        $comentarios->FechaActualizacion = date('Y-m-d H:i:s');
+        Yii::$app->response->format = Response::FORMAT_JSON;
+
+        if ($comentarios->save()) {
             return ['success' => true, 'message' => 'Comentario guardado exitosamente.'];
         }
 
-        Yii::$app->response->format = Response::FORMAT_JSON;
-        return ['success' => false, 'message' => 'Ocurrió un error al guardar el comentario. coment = '. Yii::$app->request->post('Conocimientos')['Descripcion']];
+        return ['success' => false, 'message' => 'No se pudo guardar el comentario.'];
     }
 
     public function actionEliminarComentario()

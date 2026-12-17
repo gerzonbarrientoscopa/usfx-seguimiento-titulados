@@ -44,6 +44,7 @@ class Estudios extends \yii\db\ActiveRecord
             [['GradoAcademico'], 'string', 'max' => 40],
             [['Universidad'], 'string', 'max' => 100],
             [['CI'], 'string', 'max' => 30],
+            [['CI'], 'match', 'pattern' => '/\A[A-Za-z0-9-]{1,30}\z/', 'message' => 'La cédula solo puede contener letras, números y guiones.'],
             [['id'], 'unique'],
             [['CI'], 'exist', 'skipOnError' => true, 'targetClass' => Titulado::class, 'targetAttribute' => ['CI' => 'CI']],
         ];

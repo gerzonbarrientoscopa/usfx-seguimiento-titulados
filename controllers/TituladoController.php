@@ -16,6 +16,7 @@ use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\web\UploadedFile;
+use yii\helpers\FileHelper;
 use yii\imagine\Image;
 use Imagine\Image\Box; 
 
@@ -139,25 +140,26 @@ class TituladoController extends Controller
         if ($this->request->isPost) {
             $model->load($this->request->post());
             $model->imageFile = UploadedFile::getInstance($model, 'imageFile');
-            //$temp = file_get_contents()
-            if ($model->validate()) {
-                $tituladoId = $model->CI;
-                $imgNombre = 'titulado_' . $tituladoId . '.' . $model->imageFile->getExtension();
-                $uploadPath = Yii::getAlias('@app') . '/web/images/titulados/' . $imgNombre;
-                
-                if ($model->imageFile->saveAs($uploadPath)) {
-                    $fileSize = filesize($uploadPath);
-                    $maxFileSize = 1024 * 1024 * 2;
-                    if ($fileSize <= $maxFileSize) {
-                        $model->Foto = $imgNombre;
-                        $model->imageFile = 'data:image/' . $model->imageFile->getExtension() . ';base64,' . base64_encode(file_get_contents($uploadPath));
-                        
-                    } else {
-                        Yii::$app->session->setFlash('error', 'La imagen debe tener un tamaño máximo de 2 MB.');
+            $isValid = $model->validate();
+            if ($model->imageFile === null) {
+                $model->addError('imageFile', 'Seleccione una imagen.');
+                $isValid = false;
+            }
+
+            if ($isValid) {
+                $newImage = $this->storeProfileImage($model);
+                if ($newImage !== null) {
+                    $model->Foto = $newImage;
+                    $model->imageFile = null;
+                    try {
+                        if ($model->save()) {
+                            return $this->redirect(['view', 'CI' => $model->CI]);
+                        }
+                    } catch (\Throwable $e) {
+                        $this->removeStoredProfileImage($newImage);
+                        throw $e;
                     }
-                }
-                if ($model->save(false)) {
-                    return $this->redirect(['view', 'CI' => $model->CI]);
+                    $this->removeStoredProfileImage($newImage);
                 }
             }
         }
@@ -187,24 +189,30 @@ class TituladoController extends Controller
             $model->imageFile = UploadedFile::getInstance($model, 'imageFile');
 
             if ($model->validate()) {
-                if ($model->imageFile) {
-                    $tituladoId = $model->CI;
-                    $imgNombre = 'titulado_' . $tituladoId . '.' . $model->imageFile->getExtension();
-                    $uploadPath = Yii::getAlias('@app') . '/web/images/titulados/' . $imgNombre;
-                    if ($model->imageFile->saveAs($uploadPath)) {
-                        $fileSize = filesize($uploadPath);
-                        $maxFileSize = 1024 * 1024 * 2;
-                        if ($fileSize <= $maxFileSize) {
-                            $model->Foto = $imgNombre;
-                            $model->imageFile = 'data:image/' . $model->imageFile->getExtension() . ';base64,' . base64_encode(file_get_contents($uploadPath));
-                           
-                        } else {
-                            Yii::$app->session->setFlash('error', 'La imagen debe tener un tamaño máximo de 2 MB.');
-                        }
+                $newImage = null;
+                $uploadValid = true;
+                if ($model->imageFile !== null) {
+                    $newImage = $this->storeProfileImage($model);
+                    $uploadValid = $newImage !== null;
+                    if ($uploadValid) {
+                        $model->Foto = $newImage;
                     }
                 }
-                if ($model->save(false)) {
-                    return $this->redirect(['view', 'CI' => $model->CI]);
+
+                if ($uploadValid) {
+                    $model->imageFile = null;
+                    try {
+                        if ($model->save()) {
+                            if ($newImage !== null) {
+                                $this->removeStoredProfileImage($oldImage);
+                            }
+                            return $this->redirect(['view', 'CI' => $model->CI]);
+                        }
+                    } catch (\Throwable $e) {
+                        $this->removeStoredProfileImage($newImage);
+                        throw $e;
+                    }
+                    $this->removeStoredProfileImage($newImage);
                 }
             }
         }
@@ -214,6 +222,45 @@ class TituladoController extends Controller
         ]);
     }
 
+    private function storeProfileImage(Titulado $model): ?string
+    {
+        $imageFile = $model->imageFile;
+        $extension = strtolower($imageFile->getExtension());
+        if (!in_array($extension, ['png', 'jpg', 'jpeg'], true)) {
+            $model->addError('imageFile', 'El archivo debe ser una imagen PNG o JPEG.');
+            return null;
+        }
+
+        $directory = Yii::getAlias('@webroot/images/titulados');
+        if (!is_dir($directory) && !FileHelper::createDirectory($directory, 0755, true)) {
+            $model->addError('imageFile', 'No se pudo guardar la imagen. Inténtelo nuevamente.');
+            return null;
+        }
+
+        $fileName = 'perfil_' . bin2hex(random_bytes(16)) . '.' . $extension;
+        $filePath = $directory . DIRECTORY_SEPARATOR . $fileName;
+        if (!$imageFile->saveAs($filePath)) {
+            $model->addError('imageFile', 'No se pudo guardar la imagen. Inténtelo nuevamente.');
+            return null;
+        }
+
+        return $fileName;
+    }
+
+    private function removeStoredProfileImage(?string $fileName): void
+    {
+        if (
+            $fileName === null
+            || !preg_match('/\Aperfil_[a-f0-9]{32}\.(?:png|jpe?g)\z/i', $fileName)
+        ) {
+            return;
+        }
+
+        $filePath = Yii::getAlias('@webroot/images/titulados') . DIRECTORY_SEPARATOR . $fileName;
+        if (is_file($filePath)) {
+            @unlink($filePath);
+        }
+    }
 
     /**
      * Deletes an existing Titulado model.
