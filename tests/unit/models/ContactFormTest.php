@@ -24,18 +24,18 @@ class ContactFormTest extends \Codeception\Test\Unit
             'verifyCode' => 'testme',
         ];
 
-        expect_that($model->contact('admin@example.com'));
+        expect($model->contact('admin@example.com'))->toBeTrue();
 
         // using Yii2 module actions to check email was sent
         $this->tester->seeEmailIsSent();
 
         /** @var MessageInterface $emailMessage */
         $emailMessage = $this->tester->grabLastSentEmail();
-        expect('valid email is sent', $emailMessage)->isInstanceOf('yii\mail\MessageInterface');
-        expect($emailMessage->getTo())->hasKey('admin@example.com');
-        expect($emailMessage->getFrom())->hasKey('noreply@example.com');
-        expect($emailMessage->getReplyTo())->hasKey('tester@example.com');
-        expect($emailMessage->getSubject())->equals('very important letter subject');
-        expect($emailMessage->toString())->stringContainsString('body of current message');
+        expect($emailMessage)->toBeInstanceOf(MessageInterface::class);
+        expect($emailMessage->getTo())->arrayToHaveKey('admin@example.com');
+        expect($emailMessage->getFrom())->arrayToHaveKey('noreply@example.com');
+        expect($emailMessage->getReplyTo())->arrayToHaveKey('tester@example.com');
+        expect($emailMessage->getSubject())->toEqual('very important letter subject');
+        expect($emailMessage->toString())->stringToContainString('body of current message');
     }
 }

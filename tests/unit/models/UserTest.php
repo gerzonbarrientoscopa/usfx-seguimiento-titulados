@@ -8,24 +8,24 @@ class UserTest extends \Codeception\Test\Unit
 {
     public function testFindUserById()
     {
-        expect_that($user = User::findIdentity(100));
-        expect($user->username)->equals('admin');
+        expect($user = User::findIdentity(100))->notToBeEmpty();
+        expect($user->username)->toEqual('admin');
 
-        expect_not(User::findIdentity(999));
+        expect(User::findIdentity(999))->toBeEmpty();
     }
 
     public function testFindUserByAccessToken()
     {
-        expect_that($user = User::findIdentityByAccessToken('100-token'));
-        expect($user->username)->equals('admin');
+        expect($user = User::findIdentityByAccessToken('100-token'))->notToBeEmpty();
+        expect($user->username)->toEqual('admin');
 
-        expect_not(User::findIdentityByAccessToken('non-existing'));        
+        expect(User::findIdentityByAccessToken('non-existing'))->toBeEmpty();
     }
 
     public function testFindUserByUsername()
     {
-        expect_that($user = User::findByUsername('admin'));
-        expect_not(User::findByUsername('not-admin'));
+        expect($user = User::findByUsername('admin'))->notToBeEmpty();
+        expect(User::findByUsername('not-admin'))->toBeEmpty();
     }
 
     /**
@@ -34,11 +34,11 @@ class UserTest extends \Codeception\Test\Unit
     public function testValidateUser($user)
     {
         $user = User::findByUsername('admin');
-        expect_that($user->validateAuthKey('test100key'));
-        expect_not($user->validateAuthKey('test102key'));
+        expect($user->validateAuthKey('test100key'))->toBeTrue();
+        expect($user->validateAuthKey('test102key'))->toBeFalse();
 
-        expect_that($user->validatePassword('admin'));
-        expect_not($user->validatePassword('123456'));        
+        expect($user->validatePassword('admin'))->toBeTrue();
+        expect($user->validatePassword('123456'))->toBeFalse();
     }
 
 }

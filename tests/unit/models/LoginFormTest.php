@@ -20,8 +20,8 @@ class LoginFormTest extends \Codeception\Test\Unit
             'password' => 'not_existing_password',
         ]);
 
-        expect_not($this->model->login());
-        expect_that(\Yii::$app->user->isGuest);
+        expect($this->model->login())->toBeFalse();
+        expect(\Yii::$app->user->isGuest)->toBeTrue();
     }
 
     public function testLoginWrongPassword()
@@ -31,9 +31,9 @@ class LoginFormTest extends \Codeception\Test\Unit
             'password' => 'wrong_password',
         ]);
 
-        expect_not($this->model->login());
-        expect_that(\Yii::$app->user->isGuest);
-        expect($this->model->errors)->hasKey('password');
+        expect($this->model->login())->toBeFalse();
+        expect(\Yii::$app->user->isGuest)->toBeTrue();
+        expect($this->model->errors)->arrayToHaveKey('password');
     }
 
     public function testLoginCorrect()
@@ -43,9 +43,9 @@ class LoginFormTest extends \Codeception\Test\Unit
             'password' => 'demo',
         ]);
 
-        expect_that($this->model->login());
-        expect_not(\Yii::$app->user->isGuest);
-        expect($this->model->errors)->hasntKey('password');
+        expect($this->model->login())->toBeTrue();
+        expect(\Yii::$app->user->isGuest)->toBeFalse();
+        expect($this->model->errors)->arrayNotToHaveKey('password');
     }
 
 }
