@@ -8,8 +8,7 @@ header('Cache-Control: pre-check=0, post-check=0, max-age=0'); // HTTP/1.1
 header('Pragma: no-cache'); 
 header('Expires: 0'); 
 header('Content-Transfer-Encoding: none'); 
-header('Content-Type: application/vnd.ms-excel'); // This should work for IE & Opera 
-header('Content-type: application/x-msexcel'); // This should work for the rest 
+header('Content-Type: application/vnd.ms-excel; charset=UTF-8');
 header('Content-Disposition: attachment; filename="Encuesta.xls"'); 
 ?>
 
@@ -23,7 +22,7 @@ if (!empty($modelEncuesta))
     <th>Fecha Llenado</th>
 <?php foreach ($modelEncuesta->preguntas as $i => $pregunta): 
 
-    echo "<th>".utf8_decode($pregunta->TextoPregunta)."</th>";
+    echo '<th>' . Html::encode($pregunta->TextoPregunta) . '</th>';
     if (!in_array($pregunta->TipoPregunta, ['A','L','P']))
         $opciones[$pregunta->id] = $pregunta->getOpcionesArray();
     $tipoPregunta[$pregunta->id] = $pregunta->TipoPregunta;
@@ -34,8 +33,8 @@ endforeach;?>
 foreach ($modelEncuesta->tituladosQueHanRespondido as $titulado)
 {?>
         <tr>
-            <td><?= utf8_decode($titulado->Nombres. ' ' . $titulado->ApPaterno . ' ' . $titulado->ApMaterno)?>  </td>
-            <td><?= $titulado->getFechaRespuesta($modelEncuesta->id)?></td>
+            <td><?= Html::encode($titulado->Nombres . ' ' . $titulado->ApPaterno . ' ' . $titulado->ApMaterno) ?></td>
+            <td><?= Html::encode($titulado->getFechaRespuesta($modelEncuesta->id)) ?></td>
         <?php
         $respuestas = $modelEncuesta->getUserResponses($titulado->user_id);
                 
@@ -44,9 +43,9 @@ foreach ($modelEncuesta->tituladosQueHanRespondido as $titulado)
             
             if (in_array($tipoPregunta[$respuestasTitulado->idPregunta], ['A','L','P']))
                     if ($tipoPregunta[$respuestasTitulado->idPregunta]=='P')
-                        echo "<td>".$respuestasTitulado->TextoRespuesta+1 ."</td>";        
+                        echo '<td>' . Html::encode($respuestasTitulado->TextoRespuesta + 1) . '</td>';
                     else
-                        echo "<td>".utf8_decode($respuestasTitulado->TextoRespuesta) ."</td>";
+                        echo '<td>' . Html::encode($respuestasTitulado->TextoRespuesta) . '</td>';
             else{
                     $multiple = explode(',',$respuestasTitulado->TextoRespuesta);
                     $concatenado='';
@@ -54,11 +53,11 @@ foreach ($modelEncuesta->tituladosQueHanRespondido as $titulado)
                     {
                         foreach($multiple as $opcionesMultiples){
                                 
-                                $concatenado .='-'.$opciones[$respuestasTitulado->idPregunta][trim($opcionesMultiples)].'<br>';
+                                $concatenado .= '-' . Html::encode($opciones[$respuestasTitulado->idPregunta][trim($opcionesMultiples)]) . '<br>';
                         }
                     }else{
                         try {
-                            $concatenado= $opciones[$respuestasTitulado->idPregunta][trim($multiple[0])];
+                            $concatenado = Html::encode($opciones[$respuestasTitulado->idPregunta][trim($multiple[0])]);
                         }
                         catch(exception $e)    
                         {
@@ -66,7 +65,7 @@ foreach ($modelEncuesta->tituladosQueHanRespondido as $titulado)
                         }
                     }
 
-                echo "<td>".utf8_decode($concatenado) ."</td>";
+                echo '<td>' . $concatenado . '</td>';
             }
         }
     echo "</tr>";

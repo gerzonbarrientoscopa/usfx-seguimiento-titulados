@@ -47,18 +47,21 @@ $this->params['breadcrumbs'][] = $this->title;
             <tbody>
                 <?php foreach ($respuestas as $respuesta): ?>
                     <tr>
-                        <td><strong><?= $respuesta->idPregunta0->TextoPregunta ?></strong></td>
+                        <td><strong><?= Html::encode($respuesta->idPregunta0->TextoPregunta) ?></strong></td>
                         <td>
                             <?php 
                                 if (in_array($respuesta->idPregunta0->TipoPregunta, ['M', 'U', 'S', 'D'])) {
                                     $options = Opciones::getOptionsByIds($respuesta->TextoRespuesta); ?>
                                     <ul> <?php
                                     foreach ($options as $option) {
-                                        echo '<li>' . $option->Opcion . '</li>';
+                                        echo Html::tag('li', Html::encode($option->Opcion));
                                     } ?>
                                     </ul> <?php
                                 } else {
-                                    echo $respuesta->idPregunta0->TipoPregunta == 'P' ? $respuesta->TextoRespuesta + 1 : $respuesta->TextoRespuesta;
+                                    $textoRespuesta = $respuesta->idPregunta0->TipoPregunta == 'P'
+                                        ? $respuesta->TextoRespuesta + 1
+                                        : $respuesta->TextoRespuesta;
+                                    echo Html::encode($textoRespuesta);
                                 }
                             ?>
                         </td>
@@ -67,7 +70,7 @@ $this->params['breadcrumbs'][] = $this->title;
             </tbody>
         </table>
     <?php else: ?>
-        <p>El usuario con la Cédula de identidad <?= $ci ?> aún no ha respondido esta encuesta.</p>
+        <p>El usuario con la Cédula de identidad <?= Html::encode($ci) ?> aún no ha respondido esta encuesta.</p>
     <?php endif; ?>
 
 

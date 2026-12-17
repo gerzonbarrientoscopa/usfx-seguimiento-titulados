@@ -13,6 +13,7 @@
 
 use app\models\CarreraUser;
 use yii\helpers\Html;
+use yii\helpers\Json;
 if (in_array(Yii::$app->user->identity->user_type, array('director', 'admin', 'SuperAdmin'))) {
     ?>
 
@@ -175,10 +176,10 @@ if (in_array(Yii::$app->user->identity->user_type, array('director', 'admin', 'S
     }
     ?>
     var gestionTitulacionData = {
-    labels: <?= json_encode($gestionTitulacionLabels) ?>,
+    labels: <?= Json::htmlEncode($gestionTitulacionLabels) ?>,
     datasets: [{
         label: 'Gestión de Titulación',
-        data: <?= json_encode($gestionTitulacionData) ?>,
+        data: <?= Json::htmlEncode($gestionTitulacionData) ?>,
         backgroundColor: ['#36A2EB', '#FF6384']
         }]
     };
@@ -202,7 +203,7 @@ if (in_array(Yii::$app->user->identity->user_type, array('director', 'admin', 'S
         $sectores = app\models\Experiencia::find()->select(['Sector'])->distinct()->column();
     ?>
     var sectorData = {
-        labels: <?= json_encode($sectores) ?>,
+        labels: <?= Json::htmlEncode($sectores) ?>,
         datasets: [{
             label: 'Sector Productivo',
             data: [
@@ -220,7 +221,7 @@ if (in_array(Yii::$app->user->identity->user_type, array('director', 'admin', 'S
         $tipoSectores = app\models\Experiencia::find()->select(['TipoSector'])->distinct()->column();
     ?>
     var tipoSectorData = {
-        labels: <?= json_encode($tipoSectores) ?>,
+        labels: <?= Json::htmlEncode($tipoSectores) ?>,
         datasets: [{
             label: 'Sector Económico',
             data: [
@@ -256,7 +257,7 @@ if (in_array(Yii::$app->user->identity->user_type, array('director', 'admin', 'S
         : app\models\Experiencia::find()->select(['Cargo'])->distinct()->column();
     ?>
     var cargoData = {
-        labels: <?= json_encode($cargos) ?>,
+        labels: <?= Json::htmlEncode($cargos) ?>,
         datasets: [{
             label: 'Cargo',
             data: [

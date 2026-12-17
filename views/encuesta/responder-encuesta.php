@@ -21,7 +21,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php foreach ($encuesta->preguntas as $pregunta): ?>
         <div class="panel panel-default-respuestas">
             <div class="panel-heading">
-                <h3 class="panel-title-respuesta"><?= $pregunta->TextoPregunta ?></h3>
+                <h3 class="panel-title-respuesta"><?= Html::encode($pregunta->TextoPregunta) ?></h3>
             </div>
             <div class="panel-body-respuestas">
                 <?php if ($pregunta->TipoPregunta === 'U'): ?>
@@ -29,10 +29,16 @@ $this->params['breadcrumbs'][] = $this->title;
                         $pregunta->getOpcionesArray(),
                         [
                             'item' => function ($index, $label, $name, $checked, $value) {
-                                return '<div class="form-check">' .
-                                    '<input type="radio" class="form-check-input" name="' . $name . '" value="' . $value . '" ' . ($checked ? 'checked' : '') . '>' .
-                                    '<label class="form-check-label">' . $label . '</label>' .
-                                    '</div>';
+                                $input = Html::radio($name, $checked, [
+                                    'class' => 'form-check-input',
+                                    'value' => $value,
+                                ]);
+
+                                return Html::tag(
+                                    'div',
+                                    $input . Html::tag('label', Html::encode($label), ['class' => 'form-check-label']),
+                                    ['class' => 'form-check']
+                                );
                             },
                         ]
                     )->label(false) ?>
@@ -41,10 +47,16 @@ $this->params['breadcrumbs'][] = $this->title;
                         $pregunta->getOpcionesArray(),
                         [
                             'item' => function ($index, $label, $name, $checked, $value) {
-                                return '<div class="form-check">' .
-                                    '<input type="checkbox" class="form-check-input" name="' . $name . '" value="' . $value . '" ' . ($checked ? 'checked' : '') . '>' .
-                                    '<label class="form-check-label">' . $label . '</label>' .
-                                    '</div>';
+                                $input = Html::checkbox($name, $checked, [
+                                    'class' => 'form-check-input',
+                                    'value' => $value,
+                                ]);
+
+                                return Html::tag(
+                                    'div',
+                                    $input . Html::tag('label', Html::encode($label), ['class' => 'form-check-label']),
+                                    ['class' => 'form-check']
+                                );
                             },
                         ]
                     )->label(false) ?>
@@ -52,7 +64,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     <?= $form->field($respuesta, "respuestas[$pregunta->id]")->radioList(range(array_slice($pregunta->getOpcionesArray(), 0, 1)[0], array_slice($pregunta->getOpcionesArray(), 1, 1)[0], array_slice($pregunta->getOpcionesArray(), 2, 1)[0]))->label(false) ?>
                 <?php elseif ($pregunta->TipoPregunta === 'L'): ?>
                     <div class="likert-range">
-                        <label class="likert-label-left" style="width: 50%; text-align: left;"><?= array_slice($pregunta->getOpcionesArray(), 0, 1)[0] ?></label><label class="likert-label-right" style="width: 50%; text-align: right;"><?= array_slice($pregunta->getOpcionesArray(), 1, 1)[0] ?></label>
+                        <label class="likert-label-left" style="width: 50%; text-align: left;"><?= Html::encode(array_slice($pregunta->getOpcionesArray(), 0, 1)[0]) ?></label><label class="likert-label-right" style="width: 50%; text-align: right;"><?= Html::encode(array_slice($pregunta->getOpcionesArray(), 1, 1)[0]) ?></label>
                         <?= $form->field($respuesta, "respuestas[$pregunta->id]")->input('range', ['min' => 0, 'max' => array_slice($pregunta->getOpcionesArray(), 2, 1)[0]])->label(false) ?>
                     </div>
                 <?php elseif ($pregunta->TipoPregunta === 'S'): ?>
@@ -61,11 +73,16 @@ $this->params['breadcrumbs'][] = $this->title;
                         [
                             'item' => function ($index, $label, $name, $checked, $value) {
                                 $activeClass = $checked ? 'active' : '';
+                                $input = Html::radio($name, $checked, [
+                                    'value' => $value,
+                                    'autocomplete' => 'off',
+                                ]);
 
-                                return '<label class="btn btn-secondary ' . $activeClass . '">' .
-                                    '<input type="radio" name="' . $name . '" value="' . $value . '" ' . ($checked ? 'checked' : '') . ' autocomplete="off">' .
-                                    $label .
-                                    '</label>';
+                                return Html::tag(
+                                    'label',
+                                    $input . Html::encode($label),
+                                    ['class' => 'btn btn-secondary ' . $activeClass]
+                                );
                             },
                             'class' => 'btn-group btn-group-toggle',
                             'data-toggle' => 'buttons',
@@ -78,11 +95,16 @@ $this->params['breadcrumbs'][] = $this->title;
                             'item' => function ($index, $label, $name, $checked, $value) {
                                 $btnClass = $index === 0 ? 'btn btn-success' : 'btn btn-danger';
                                 $activeClass = $checked ? 'active' : '';
+                                $input = Html::radio($name, $checked, [
+                                    'value' => $value,
+                                    'autocomplete' => 'off',
+                                ]);
 
-                                return '<label class="' . $btnClass . ' ' . $activeClass . '">' .
-                                    '<input type="radio" name="' . $name . '" value="' . $value . '" ' . ($checked ? 'checked' : '') . ' autocomplete="off">' .
-                                    $label .
-                                    '</label>';
+                                return Html::tag(
+                                    'label',
+                                    $input . Html::encode($label),
+                                    ['class' => $btnClass . ' ' . $activeClass]
+                                );
                             },
                             'class' => 'btn-group btn-group-toggle',
                             'data-toggle' => 'buttons',
