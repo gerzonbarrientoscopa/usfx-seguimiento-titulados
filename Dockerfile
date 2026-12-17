@@ -18,6 +18,7 @@ RUN set -eux; \
         libgssapi-krb5-2 \
         libicu-dev \
         libjpeg62-turbo-dev \
+        libtool \
         libonig-dev \
         libpng-dev \
         libzip-dev \
@@ -35,9 +36,7 @@ RUN set -eux; \
         exit 1; \
     fi; \
     ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18; \
-    curl -fsSL https://github.com/php/pie/releases/latest/download/pie.phar -o /usr/local/bin/pie; \
-    chmod 0755 /usr/local/bin/pie; \
-    pie install --with-php-config=/usr/local/bin/php-config microsoft/pdo_sqlsrv:5.14.0; \
+    pecl install pdo_sqlsrv-5.12.0; \
     docker-php-ext-enable pdo_sqlsrv; \
     rm -rf /var/lib/apt/lists/*
 
