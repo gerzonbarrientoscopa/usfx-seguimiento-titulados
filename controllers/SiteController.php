@@ -416,7 +416,8 @@ class SiteController extends Controller
                 return $this->goHome();
             }
         } catch (\yii\base\InvalidParamException $e) {
-            throw new BadRequestHttpException($e->getMessage());
+            Yii::error($e, __METHOD__);
+            throw new BadRequestHttpException('El enlace para restablecer la contraseña no es válido o ha expirado.');
         }
     }
 

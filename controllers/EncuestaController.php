@@ -204,8 +204,8 @@ class EncuestaController extends Controller
                     Yii::$app->session->setFlash('error', 'Error al guardar la encuesta.');
                     $transaction->rollBack();
                 }
-            } catch (\Exception $e) {
-                //Yii::error($e->getMessage());
+            } catch (\Throwable $e) {
+                Yii::error($e, __METHOD__);
                 Yii::$app->session->setFlash('error', 'Ocurrió un error inesperado.');
                 $transaction->rollBack();
             }
@@ -296,10 +296,8 @@ class EncuestaController extends Controller
                     $transaction->rollBack();
                     Yii::$app->session->setFlash('error', 'Error al guardar la encuesta.');
                 }
-            } catch (\Exception $e) {
-                Yii::error($e->getMessage());
-                echo $e->getMessage();
-
+            } catch (\Throwable $e) {
+                Yii::error($e, __METHOD__);
                 $transaction->rollBack();
                 Yii::$app->session->setFlash('error', 'Ocurrió un error inesperado.');
             }
@@ -346,9 +344,9 @@ class EncuestaController extends Controller
             $transaction->commit();
             
             Yii::$app->session->setFlash('success', 'La encuesta se eliminó correctamente.');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Yii::error($e, __METHOD__);
             $transaction->rollBack();
-            Yii::error($e->getMessage());
             Yii::$app->session->setFlash('error', 'Ocurrió un error al eliminar la encuesta.');
 
             return $this->redirect(['index']);
@@ -420,9 +418,9 @@ class EncuestaController extends Controller
                     Yii::$app->session->setFlash('error', 'Error al guardar la respuesta.');
                     $transaction->rollBack();
                 }
-            } catch (\Exception $e) {
-                //Yii::error($e->getMessage());
-                Yii::$app->session->setFlash('error', 'Ocurrió un error inesperado.' . $e->getMessage());
+            } catch (\Throwable $e) {
+                Yii::error($e, __METHOD__);
+                Yii::$app->session->setFlash('error', 'Ocurrió un error inesperado.');
                 $transaction->rollBack();
             }
         }

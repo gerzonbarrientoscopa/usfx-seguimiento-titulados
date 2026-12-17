@@ -153,6 +153,8 @@ $config = [
                 [
                     'class' => 'yii\log\FileTarget',
                     'levels' => ['error', 'warning'],
+                    'fileMode' => 0600,
+                    'dirMode' => 0700,
                 ],
             ],
         ],

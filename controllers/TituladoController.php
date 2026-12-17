@@ -246,9 +246,10 @@ class TituladoController extends Controller
 
             $transaction->commit();
             Yii::$app->session->setFlash('success', 'El titulado se ha eliminado con éxito.');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Yii::error($e, __METHOD__);
             $transaction->rollBack();
-            Yii::$app->session->setFlash('error', 'Ha ocurrido un error al eliminar el titulado: ');
+            Yii::$app->session->setFlash('error', 'No se pudo completar la eliminación. Inténtelo nuevamente.');
         }
 
         return $this->redirect(['index']);

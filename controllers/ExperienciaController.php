@@ -192,7 +192,8 @@ class ExperienciaController extends Controller
             $transaction->commit();
 
             Yii::$app->session->setFlash('success', 'La experiencia laboral se eliminó correctamente.');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Yii::error($e, __METHOD__);
             $transaction->rollBack();
             Yii::$app->session->setFlash('error', 'No se pudo eliminar la experiencia laboral debido a un error.');
         }
