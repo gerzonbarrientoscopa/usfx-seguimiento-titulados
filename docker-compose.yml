@@ -26,11 +26,15 @@ services:
       SQLSERVER_ACADEMICA_PASSWORD: ${SQLSERVER_ACADEMICA_PASSWORD:?Configura SQLSERVER_ACADEMICA_PASSWORD en .env}
       SQLSERVER_ENCRYPT: ${SQLSERVER_ENCRYPT:-yes}
       SQLSERVER_TRUST_SERVER_CERTIFICATE: ${SQLSERVER_TRUST_SERVER_CERTIFICATE:-no}
+      # Compatibilidad temporal con SQL Server antiguo; reduce la seguridad TLS.
+      OPENSSL_CONF: /etc/ssl/openssl-legacy.cnf
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USERNAME: ${SMTP_USERNAME:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_ENCRYPTION: ${SMTP_ENCRYPTION:-tls}
+    volumes:
+      - ./openssl.cnf:/etc/ssl/openssl-legacy.cnf:ro
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
