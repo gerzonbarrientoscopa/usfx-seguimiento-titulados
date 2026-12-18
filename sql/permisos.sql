@@ -187,6 +187,7 @@ INSERT INTO @TablasAcademica (nombre) VALUES
     (N'PersonasTitulos'),
     (N'PersonasPW'),
     (N'Universitarios'),
+    (N'Universidades'),
     (N'LugarEmisionCI');
 
 IF EXISTS (
@@ -255,6 +256,7 @@ GRANT SELECT ON OBJECT::[dbo].[Personas] ([IdPersona], [IdLugarEmisionCI], [fech
 GRANT SELECT ON OBJECT::[dbo].[PersonasTitulos] ([IdPersona]) TO [rol_yii2_academica_ro];
 GRANT SELECT ON OBJECT::[dbo].[PersonasPW] ([IdPersona], [EmailValidado], [EstadoEmail]) TO [rol_yii2_academica_ro];
 GRANT SELECT ON OBJECT::[dbo].[Universitarios] ([IdPersona], [CodigoCarrera]) TO [rol_yii2_academica_ro];
+GRANT SELECT ON OBJECT::[dbo].[Universidades] ([NombreUniversidad]) TO [rol_yii2_academica_ro];
 GRANT SELECT ON OBJECT::[dbo].[LugarEmisionCI] ([IdLugarEmisionCI], [AbreviacionLugarEmisionCI]) TO [rol_yii2_academica_ro];
 
 PRINT N'Permisos Yii2 aplicados. Verifica los mensajes de objetos faltantes y la conexión de cada componente.';
